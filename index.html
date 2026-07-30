@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-900 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CDS 2026 Current Affairs Prep Platform</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #1e293b; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        .flip-card { perspective: 1000px; }
+        .flip-card-inner { transition: transform 0.6s; transform-style: preserve-3d; }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back { backface-visibility: hidden; }
+        .flip-card-back { transform: rotateY(180deg); }
+    </style>
+</head>
+<body class="h-full flex flex-col antialiased selection:bg-amber-500 selection:text-slate-900">
+    <!-- Top Navigation Header -->
+    <header class="bg-slate-950 border-b border-slate-800 sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-tr from-amber-500 to-amber-600 text-slate-950 p-2.5 rounded-xl font-black text-xl shadow-lg shadow-amber-500/20">
+                    <i class="fa-solid me-1 fa-shield-halved"></i> CDS
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg text-white leading-tight">Current Affairs Master <span class="text-amber-400 text-xs px-2 py-0.5 bg-amber-500/10 border border-amber-500/30 rounded-full ml-1">2026 Edition</span></h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Targeted Prep for Combined Defence Services Examination</p>
+                </div>
+            </div>
+
+            <!-- Mode Selector Nav -->
+            <nav class="flex items-center space-x-1 sm:space-x-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                <button onclick="switchMode('practice')" id="nav-practice" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-amber-500 text-slate-950 shadow-sm">
+                    <i class="fa-solid fa-graduation-cap sm:mr-1"></i> <span class="hidden sm:inline">Practice</span>
+                </button>
+                <button onclick="switchMode('exam')" id="nav-exam" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition-all duration-200">
+                    <i class="fa-solid fa-clock sm:mr-1"></i> <span class="hidden sm:inline">CDS Test</span>
+                </button>
+                <button onclick="switchMode('flashcards')" id="nav-flashcards" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition-all duration-200">
+                    <i class="fa-solid fa-layer-group sm:mr-1"></i> <span class="hidden sm:inline">Flashcards</span>
+                </button>
+                <button onclick="switchMode('bookmarks')" id="nav-bookmarks" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition-all duration-200">
+                    <i class="fa-solid fa-bookmark sm:mr-1"></i> <span class="hidden sm:inline">Saved</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row gap-6 overflow-hidden">
+        
+        <!-- Left Sidebar: Filters & Stats Summary -->
+        <aside class="w-full md:w-72 flex-shrink-0 space-y-5">
+            <!-- Category Selector -->
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 shadow-sm">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center justify-between">
+                    <span><i class="fa-solid fa-filter mr-1.5 text-amber-400"></i> Exam Topics</span>
+                    <span id="topic-count-badge" class="text-[10px] bg-slate-800 px-2 py-0.5 rounded-full text-slate-300">All</span>
+                </h2>
+                <div class="space-y-1" id="category-filter-list">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Stats & Progress Card -->
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                        <i class="fa-solid fa-chart-pie mr-1.5 text-amber-400"></i> Progress Tracker
+                    </h2>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="exportProgress()" title="Export Progress JSON" class="text-[11px] text-amber-400 hover:underline flex items-center"><i class="fa-solid fa-download mr-1"></i>Export</button>
+                        <button onclick="document.getElementById('import-file-input').click()" title="Import Progress JSON" class="text-[11px] text-sky-400 hover:underline flex items-center"><i class="fa-solid fa-upload mr-1"></i>Import</button>
+                        <button onclick="resetUserProgress()" class="text-[11px] text-rose-400 hover:underline">Reset</button>
+                    </div>
+                </div>
+                <input type="file" id="import-file-input" class="hidden" accept=".json" onchange="importProgress(event)">
+                
+                <div class="space-y-3 text-sm">
+                    <div>
+                        <div class="flex justify-between text-xs text-slate-300 mb-1">
+                            <span>Questions Attempted</span>
+                            <span id="stat-attempted-text" class="font-bold text-amber-400">0/0</span>
+                        </div>
+                        <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                            <div id="stat-progress-bar" class="bg-amber-500 h-full w-0 transition-all duration-300"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/80 text-center">
+                        <div class="bg-slate-900 p-2 rounded-xl border border-slate-800">
+                            <p class="text-[10px] text-emerald-400 font-semibold uppercase">Correct</p>
+                            <p id="stat-correct-count" class="text-lg font-extrabold text-emerald-400">0</p>
+                        </div>
+                        <div class="bg-slate-900 p-2 rounded-xl border border-slate-800">
+                            <p class="text-[10px] text-rose-400 font-semibold uppercase">Accuracy</p>
+                            <p id="stat-accuracy-text" class="text-lg font-extrabold text-rose-400">0%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Box -->
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 shadow-sm">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-500 text-xs"></i>
+                    <input type="text" id="search-input" onkeyup="handleSearch()" placeholder="Search terms (e.g., TARA, RIMPAC, Sinner)..." 
+                           class="w-full bg-slate-900 border border-slate-800 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                </div>
+            </div>
+        </aside>
+
+        <!-- Right Main Content Panel -->
+        <main class="flex-1 flex flex-col min-w-0 bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm overflow-y-auto custom-scrollbar">
+            
+            <!-- SECTION 1: PRACTICE MODE -->
+            <section id="practice-view" class="flex-1 flex flex-col">
+                <!-- Header Controls -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-800">
+                    <div class="flex items-center space-x-2">
+                        <span id="practice-topic-badge" class="px-2.5 py-1 bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-semibold rounded-lg">
+                            Defence & Security
+                        </span>
+                        <span id="practice-counter" class="text-xs text-slate-400 font-medium">Question 1 of 10</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="toggleBookmarkCurrent()" id="btn-bookmark" class="p-2 rounded-xl border border-slate-800 hover:border-slate-700 bg-slate-900 text-slate-400 hover:text-amber-400 transition-colors">
+                            <i class="fa-regular fa-bookmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Question Text -->
+                <div class="mb-6">
+                    <h3 id="practice-question-text" class="text-base sm:text-lg font-bold text-slate-100 leading-relaxed">
+                        Loading CDS question...
+                    </h3>
+                </div>
+
+                <!-- MCQ Options Grid -->
+                <div id="practice-options-container" class="space-y-3 mb-6">
+                    <!-- Options injected here -->
+                </div>
+
+                <!-- Explanation Box -->
+                <div id="practice-explanation-box" class="hidden p-4 rounded-xl bg-slate-900/90 border border-slate-800 mb-6 text-xs sm:text-sm text-slate-300">
+                    <div class="flex items-center space-x-2 text-amber-400 font-bold mb-1.5">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>CDS High-Yield Explanation:</span>
+                    </div>
+                    <p id="practice-explanation-text" class="leading-relaxed"></p>
+                </div>
+
+                <!-- Footer Nav Controls -->
+                <div class="mt-auto pt-4 border-t border-slate-800 flex justify-between items-center">
+                    <button onclick="prevQuestion()" id="btn-prev-q" class="px-4 py-2 bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-300 text-xs sm:text-sm font-semibold rounded-xl transition-all disabled:opacity-40">
+                        <i class="fa-solid fa-arrow-left mr-1.5"></i> Previous
+                    </button>
+                    <button onclick="nextQuestion()" id="btn-next-q" class="px-5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold rounded-xl transition-all shadow-md shadow-amber-500/20">
+                        Next Question <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- SECTION 2: FULL CDS EXAM SIMULATOR MODE -->
+            <section id="exam-view" class="hidden flex-1 flex-col">
+                <!-- Exam Setup Banner if not started -->
+                <div id="exam-start-card" class="m-auto max-w-lg text-center py-8 px-4">
+                    <div class="w-16 h-16 bg-amber-500/10 text-amber-400 border border-amber-500/30 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
+                        <i class="fa-solid fa-stopwatch"></i>
+                    </div>
+                    <h2 class="text-xl font-extrabold text-white mb-2">CDS 2026 Live Exam Simulator</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mb-6 leading-relaxed">
+                        Experience official CDS marking standard: <span class="text-emerald-400 font-bold">+0.83 marks</span> per correct response and <span class="text-rose-400 font-bold">-0.27 negative mark</span> for incorrect choices.
+                    </p>
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 mb-6 text-left space-y-2 text-xs text-slate-300">
+                        <div class="flex items-center"><i class="fa-solid fa-check text-emerald-400 mr-2"></i> Standard 25-Question Mock Paper</div>
+                        <div class="flex items-center"><i class="fa-solid fa-clock text-amber-400 mr-2"></i> 20 Minutes Timed Test</div>
+                        <div class="flex items-center"><i class="fa-solid fa-shield text-sky-400 mr-2"></i> Verified 2026 Defence & Security Portion</div>
+                    </div>
+                    <button onclick="startExamSimulator()" class="w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold rounded-xl text-sm shadow-lg shadow-amber-500/20 transition-all">
+                        Start CDS Mock Exam Now
+                    </button>
+                </div>
+
+                <!-- Active Exam Interface -->
+                <div id="exam-active-card" class="hidden flex-1 flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-800">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">CDS Mock Test</span>
+                            <span id="exam-timer" class="px-3 py-1 bg-rose-500/10 border border-rose-500/30 text-rose-400 font-mono font-bold text-xs sm:text-sm rounded-lg">
+                                20:00
+                            </span>
+                        </div>
+                        <button onclick="submitExam()" class="px-4 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-xl transition-colors">
+                            Submit Exam
+                        </button>
+                    </div>
+
+                    <!-- Question Grid Palette -->
+                    <div id="exam-palette" class="flex flex-wrap gap-1.5 mb-4 p-2 bg-slate-900 rounded-xl border border-slate-800 max-h-24 overflow-y-auto custom-scrollbar">
+                        <!-- Exam numbers -->
+                    </div>
+
+                    <div class="mb-4">
+                        <span id="exam-q-category" class="text-[10px] uppercase font-bold text-slate-400 tracking-wider"></span>
+                        <h3 id="exam-question-text" class="text-base font-bold text-slate-100 mt-1"></h3>
+                    </div>
+
+                    <div id="exam-options-container" class="space-y-2.5 mb-6">
+                        <!-- Options -->
+                    </div>
+
+                    <div class="mt-auto pt-4 border-t border-slate-800 flex justify-between">
+                        <button onclick="navigateExam(-1)" class="px-4 py-2 bg-slate-900 border border-slate-800 text-slate-300 text-xs font-semibold rounded-xl">Previous</button>
+                        <button onclick="navigateExam(1)" class="px-5 py-2 bg-amber-500 text-slate-950 font-bold text-xs rounded-xl">Next</button>
+                    </div>
+                </div>
+
+                <!-- Exam Result View -->
+                <div id="exam-result-card" class="hidden flex-1 flex-col py-4">
+                    <div class="text-center mb-6">
+                        <h2 class="text-2xl font-black text-white">CDS Exam Performance Report</h2>
+                        <p class="text-xs text-slate-400 mt-1">Score summary evaluated on official CDS UPSC marking scheme</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 text-center">
+                            <p class="text-[10px] text-slate-400 uppercase font-bold">Net Score</p>
+                            <p id="result-score" class="text-2xl font-black text-amber-400">0.00</p>
+                        </div>
+                        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 text-center">
+                            <p class="text-[10px] text-emerald-400 uppercase font-bold">Correct</p>
+                            <p id="result-correct" class="text-2xl font-black text-emerald-400">0</p>
+                        </div>
+                        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 text-center">
+                            <p class="text-[10px] text-rose-400 uppercase font-bold">Incorrect</p>
+                            <p id="result-wrong" class="text-2xl font-black text-rose-400">0</p>
+                        </div>
+                        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 text-center">
+                            <p class="text-[10px] text-slate-400 uppercase font-bold">Accuracy</p>
+                            <p id="result-accuracy" class="text-2xl font-black text-sky-400">0%</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 rounded-xl border border-slate-800 p-4 mb-6">
+                        <h4 class="text-xs font-bold uppercase text-slate-300 mb-3"><i class="fa-solid fa-list-check text-amber-400 mr-1.5"></i> Detailed Question Breakdown</h4>
+                        <div id="exam-review-list" class="space-y-3 max-h-60 overflow-y-auto custom-scrollbar pr-2 text-xs">
+                            <!-- Injected review -->
+                        </div>
+                    </div>
+
+                    <button onclick="startExamSimulator()" class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs sm:text-sm shadow-md">
+                        Attempt Another CDS Mock
+                    </button>
+                </div>
+            </section>
+
+            <!-- SECTION 3: FLASHCARDS MODE -->
+            <section id="flashcards-view" class="hidden flex-1 flex-col">
+                <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-800">
+                    <span class="text-xs font-bold text-amber-400 uppercase tracking-wider"><i class="fa-solid fa-bolt mr-1"></i> Quick Revision Flashcards</span>
+                    <span id="flashcard-counter" class="text-xs text-slate-400">Card 1 of 10</span>
+                </div>
+
+                <div class="flex-1 flex flex-col justify-center items-center py-6">
+                    <div id="flashcard-box" onclick="flipCard()" class="flip-card w-full max-w-xl h-72 cursor-pointer">
+                        <div class="flip-card-inner relative w-full h-full rounded-2xl border border-slate-800 bg-slate-900 shadow-xl p-6 flex flex-col justify-between">
+                            <!-- Front -->
+                            <div class="flip-card-front absolute inset-0 p-6 flex flex-col justify-between rounded-2xl bg-slate-900 border border-slate-800">
+                                <div>
+                                    <span id="flashcard-topic" class="text-[10px] uppercase font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-md border border-amber-500/20">Topic</span>
+                                    <h3 id="flashcard-question" class="text-base sm:text-lg font-bold text-slate-100 mt-4 leading-snug">Card Question Loading...</h3>
+                                </div>
+                                <div class="text-center text-xs text-slate-500 font-medium">
+                                    <i class="fa-solid fa-rotate mr-1"></i> Click anywhere to reveal answer & CDS notes
+                                </div>
+                            </div>
+                            <!-- Back -->
+                            <div class="flip-card-back absolute inset-0 p-6 flex flex-col justify-between rounded-2xl bg-slate-900/95 border border-amber-500/30 overflow-y-auto custom-scrollbar">
+                                <div>
+                                    <p class="text-xs text-emerald-400 font-bold uppercase mb-1">Correct Answer:</p>
+                                    <p id="flashcard-answer" class="text-sm font-bold text-white mb-3"></p>
+                                    <p class="text-xs text-slate-400 font-semibold uppercase mb-1">CDS Note & Context:</p>
+                                    <p id="flashcard-notes" class="text-xs text-slate-300 leading-relaxed"></p>
+                                </div>
+                                <div class="text-center text-xs text-amber-400 font-medium pt-2 border-t border-slate-800">
+                                    <i class="fa-solid fa-check-circle mr-1"></i> Mastered this topic!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-800 flex justify-between items-center">
+                    <button onclick="prevFlashcard()" class="px-4 py-2 bg-slate-900 border border-slate-800 text-slate-300 text-xs font-semibold rounded-xl"><i class="fa-solid fa-arrow-left mr-1"></i> Previous</button>
+                    <button onclick="nextFlashcard()" class="px-5 py-2 bg-amber-500 text-slate-950 font-bold text-xs rounded-xl">Next Card <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </div>
+            </section>
+
+            <!-- SECTION 4: BOOKMARKS VIEW -->
+            <section id="bookmarks-view" class="hidden flex-1 flex-col">
+                <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-800">
+                    <span class="text-xs font-bold text-amber-400 uppercase tracking-wider"><i class="fa-solid fa-bookmark mr-1"></i> Bookmarked Questions</span>
+                    <button onclick="clearAllBookmarks()" class="text-xs text-rose-400 hover:underline">Clear All</button>
+                </div>
+
+                <div id="bookmarks-list" class="space-y-3 flex-1 overflow-y-auto custom-scrollbar pr-1">
+                    <!-- Bookmarks injected dynamically -->
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        /* FULL CDS CURRENT AFFAIRS DATABASE JAN-JUL 2026 */
+        const ALL_QUESTIONS = [
+            // --- DEFENCE & SECURITY ---
+            {
+                id: 101,
+                category: "Defence & Security",
+                question: "Who assumed charge as the Chief of Defence Staff (CDS) of India on 31st May 2026, succeeding General Anil Chauhan?",
+                options: [
+                    "General Dhiraj Seth",
+                    "General N. S. Raja Subramani",
+                    "Admiral Krishna Swaminathan",
+                    "General Upendra Dwivedi"
+                ],
+                correct: 1,
+                explanation: "General N. S. Raja Subramani assumed charge as the Chief of Defence Staff (CDS) on 31 May 2026, succeeding General Anil Chauhan.",
+                tag: "CDS 2026 Appointments"
+            },
+            {
+                id: 102,
+                category: "Defence & Security",
+                question: "General Dhiraj Seth assumed charge on 30th June 2026 as which numbered Chief of the Army Staff (COAS)?",
+                options: [
+                    "29th Army Chief",
+                    "30th Army Chief",
+                    "31st Army Chief",
+                    "32nd Army Chief"
+                ],
+                correct: 2,
+                explanation: "General Dhiraj Seth assumed charge as the 31st Chief of the Army Staff on 30 June 2026, succeeding General Upendra Dwivedi.",
+                tag: "Military Appointments"
+            },
+            {
+                id: 103,
+                category: "Defence & Security",
+                question: "Admiral Krishna Swaminathan took over as the 27th Chief of the Naval Staff (CNS) on 31 May 2026 succeeding whom?",
+                options: [
+                    "Admiral Dinesh Kumar Tripathi",
+                    "Admiral R. Hari Kumar",
+                    "Admiral Karambir Singh",
+                    "Admiral Sunil Lanba"
+                ],
+                correct: 0,
+                explanation: "Admiral Krishna Swaminathan took over as the 27th CNS on 31 May 2026, succeeding Admiral Dinesh Kumar Tripathi.",
+                tag: "Naval Leadership"
+            },
+            {
+                id: 104,
+                category: "Defence & Security",
+                question: "What is 'TARA', recently developed by DRDO for the Indian Air Force?",
+                options: [
+                    "An anti-submarine warfare sonar system",
+                    "Tactical Advanced Range Augmentation - India's first indigenous glide weapon",
+                    "High-altitude reconnaissance unmanned aerial vehicle",
+                    "Air defense stealth radar array"
+                ],
+                correct: 1,
+                explanation: "'TARA' stands for Tactical Advanced Range Augmentation system, developed by DRDO for the Indian Air Force as India's first indigenous glide weapon.",
+                tag: "Defence Tech & Weapons"
+            },
+            {
+                id: 105,
+                category: "Defence & Security",
+                question: "Which multinational air-combat exercise hosted by Australia in 2026 saw participation from the Indian Air Force?",
+                options: [
+                    "Exercise Pitch Black 2026",
+                    "Exercise Desert Flag",
+                    "Exercise Red Flag",
+                    "Exercise Bright Star"
+                ],
+                correct: 0,
+                explanation: "Exercise Pitch Black 2026 is a major multinational air-combat exercise held in Australia with IAF participation.",
+                tag: "Military Exercises"
+            },
+            {
+                id: 106,
+                category: "Defence & Security",
+                question: "What was the official theme for the Indian Navy's participation in Exercise RIMPAC held in Hawaii?",
+                options: [
+                    "Fostering Maritime Alliances",
+                    "Integrated and Prepared",
+                    "Securing the Indo-Pacific",
+                    "Interoperability and Peace"
+                ],
+                correct: 1,
+                explanation: "Exercise RIMPAC (Hawaii) featured the Indian Navy operating under the official theme 'Integrated and Prepared'.",
+                tag: "Naval Operations"
+            },
+            {
+                id: 107,
+                category: "Defence & Security",
+                question: "Exercise 'Dustlik' is a joint military exercise conducted between India and which Central Asian nation?",
+                options: [
+                    "Kazakhstan",
+                    "Kyrgyzstan",
+                    "Uzbekistan",
+                    "Tajikistan"
+                ],
+                correct: 2,
+                explanation: "Exercise Dustlik is conducted between India and Uzbekistan (held in Uzbekistan in 2026). Note: Exercise Khanjar is with Kyrgyzstan.",
+                tag: "Bilateral Exercises"
+            },
+            {
+                id: 108,
+                category: "Defence & Security",
+                question: "Where was the joint bilateral military exercise 'Dharma Guardian' between India and Japan held in 2026?",
+                options: [
+                    "Umroi, Meghalaya",
+                    "Uttarakhand",
+                    "Mahajan Field Firing Range, Rajasthan",
+                    "Shizuoka, Japan"
+                ],
+                correct: 1,
+                explanation: "Exercise Dharma Guardian (India-Japan) was held in Uttarakhand in 2026.",
+                tag: "Army Exercises"
+            },
+            {
+                id: 109,
+                category: "Defence & Security",
+                question: "Which joint military exercise takes place between the armed forces of India and Seychelles?",
+                options: [
+                    "Exercise Lamitiye",
+                    "Exercise Ekuverin",
+                    "Exercise Mitra Shakti",
+                    "Exercise Bold Kurukshetra"
+                ],
+                correct: 0,
+                explanation: "Exercise Lamitiye is a joint military exercise between India and Seychelles.",
+                tag: "Bilateral Exercises"
+            },
+            {
+                id: 110,
+                category: "Defence & Security",
+                question: "Who among the following was appointed as the Director General of the Indo-Tibetan Border Police (ITBP) in 2026?",
+                options: [
+                    "Praveen Kumar",
+                    "Shatrughan Singh Yadav",
+                    "Rakesh Agrawal",
+                    "Mahesh Dixit"
+                ],
+                correct: 1,
+                explanation: "Shatrughan Singh Yadav was appointed DG of ITBP. Praveen Kumar was appointed DG of BSF, Rakesh Agrawal DG of NIA, and Mahesh Dixit IB Director.",
+                tag: "CAPF Appointments"
+            },
+            {
+                id: 111,
+                category: "Defence & Security",
+                question: "Exercise 'Bongosagar' and Exercise 'Varuna' are naval exercises of India with which respective partner nations?",
+                options: [
+                    "Bongosagar: Bangladesh; Varuna: France",
+                    "Bongosagar: Myanmar; Varuna: UK",
+                    "Bongosagar: Sri Lanka; Varuna: Russia",
+                    "Bongosagar: Bangladesh; Varuna: Italy"
+                ],
+                correct: 0,
+                explanation: "Exercise Bongosagar is conducted with Bangladesh (in the Bay of Bengal), while Exercise Varuna is conducted with France (in the Arabian Sea).",
+                tag: "Naval Exercises"
+            },
+            {
+                id: 112,
+                category: "Defence & Security",
+                question: "Which Indian Navy officer achieved the distinction of being among the first Indians to reach the South Pole?",
+                options: [
+                    "Commander Abhilash Tomy",
+                    "Kaamya Karthikeyan",
+                    "Lieutenant Commander Swathi P.",
+                    "Captain Pratibha Jamwal"
+                ],
+                correct: 1,
+                explanation: "Kaamya Karthikeyan achieved the distinction of being among the first Indians to reach the South Pole.",
+                tag: "Defence Achievements"
+            },
+
+            // --- GOVERNMENT SCHEMES & POLICIES ---
+            {
+                id: 201,
+                category: "Government Schemes & Policies",
+                question: "What is 'VINIMAY', inaugurated by Union Home Minister Amit Shah in 2026?",
+                options: [
+                    "A digital land-port management system for faster and transparent port operations",
+                    "An online portal for defence equipment procurement",
+                    "A unified tax administration portal for MSMEs",
+                    "A satellite-enabled coastal surveillance grid"
+                ],
+                correct: 0,
+                explanation: "'VINIMAY' is a digital land-port management system launched by Union Minister Amit Shah for faster and transparent port operations.",
+                tag: "Digital Governance"
+            },
+            {
+                id: 202,
+                category: "Government Schemes & Policies",
+                question: "India updated its Nationally Determined Contributions (NDC) targets for 2035. Which of the following is CORRECT regarding the new targets?",
+                options: [
+                    "50% electricity from non-fossil sources & 30% reduction in emission intensity",
+                    "60% electricity from non-fossil fuel sources & ~47% reduction in GDP emission intensity from 2005 levels",
+                    "70% electricity from non-fossil sources & net zero by 2040",
+                    "40% electricity from non-fossil sources & 3.0 billion tonnes carbon sink"
+                ],
+                correct: 1,
+                explanation: "India upgraded its NDC targets: 60% electricity from non-fossil fuel sources by 2035, ~47% reduction in GDP emission intensity from 2005 levels, and expansion of carbon sink by 3.5-4 billion tonnes CO2 equivalent.",
+                tag: "Climate & Energy Policy"
+            },
+            {
+                id: 203,
+                category: "Government Schemes & Policies",
+                question: "What devolution share of the divisible tax pool to states was recommended by the 16th Finance Commission?",
+                options: [
+                    "40%",
+                    "41%",
+                    "42%",
+                    "45%"
+                ],
+                correct: 1,
+                explanation: "The 16th Finance Commission recommended a 41% devolution of the divisible tax pool to states.",
+                tag: "Fiscal Policy"
+            },
+            {
+                id: 204,
+                category: "Government Schemes & Policies",
+                question: "Under the 'PRAGATI' initiative launched by the Ministry of Agriculture, what is the primary objective?",
+                options: [
+                    "Direct cash transfers to organic fertilizer manufacturers",
+                    "Promoting regenerative agriculture, scientific farming, and digital tech adoption",
+                    "Subsidizing solar-powered micro-irrigation pumps",
+                    "Setting up artificial intelligence labs in Krishi Vigyan Kendras"
+                ],
+                correct: 1,
+                explanation: "PRAGATI is a Ministry of Agriculture initiative focusing on regenerative agriculture, scientific farming practices, and digital technology adoption.",
+                tag: "Agriculture Policy"
+            },
+            {
+                id: 205,
+                category: "Government Schemes & Policies",
+                question: "The 'NaMo Lakshmi Scheme', providing financial incentives for girls studying in classes 9 to 12, was launched by which state government?",
+                options: [
+                    "Maharashtra",
+                    "Uttar Pradesh",
+                    "Gujarat",
+                    "Madhya Pradesh"
+                ],
+                correct: 2,
+                explanation: "The NaMo Lakshmi Scheme was launched by Gujarat to offer financial support to girls in classes 9-12 (covering around 12 lakh beneficiaries).",
+                tag: "State Welfare Schemes"
+            },
+            {
+                id: 206,
+                category: "Government Schemes & Policies",
+                question: "From July 2026, under the modified MGNREGA-linked scheme, guaranteed workdays per year were increased to how many days?",
+                options: [
+                    "110 days",
+                    "120 days",
+                    "125 days",
+                    "150 days"
+                ],
+                correct: 2,
+                explanation: "The workdays under the new MGNREGA-linked scheme were raised to 125 days per year starting July 2026.",
+                tag: "Employment Schemes"
+            },
+            {
+                id: 207,
+                category: "Government Schemes & Policies",
+                question: "The nationwide Human Papillomavirus (HPV) vaccination programme for young girls was officially launched from which place in India?",
+                options: [
+                    "Ajmer, Rajasthan",
+                    "Varanasi, Uttar Pradesh",
+                    "Indore, Madhya Pradesh",
+                    "Jamnagar, Gujarat"
+                ],
+                correct: 0,
+                explanation: "The nationwide HPV vaccination programme aimed at preventing cervical cancer in girls was launched from Ajmer, Rajasthan.",
+                tag: "Health & Welfare"
+            },
+            {
+                id: 208,
+                category: "Government Schemes & Policies",
+                question: "What is 'Mission Golden Spice' initiated by the Government?",
+                options: [
+                    "A national project to double black pepper exports from Kerala",
+                    "An initiative promoting Lakadong turmeric, Meghalaya's GI-tagged spice",
+                    "A program for saffron cultivation in Uttarakhand",
+                    "A subsidy scheme for spice processing units in Andhra Pradesh"
+                ],
+                correct: 1,
+                explanation: "Mission Golden Spice promotes Lakadong turmeric, which is Meghalaya's famous GI-tagged high-curcumin spice.",
+                tag: "Government Operations"
+            },
+
+            // --- INTERNATIONAL RELATIONS & SUMMITS ---
+            {
+                id: 301,
+                category: "International Relations & Summits",
+                question: "Which city hosted the BRICS 2026 Summit hosted by India, and which country was granted special-invite status?",
+                options: [
+                    "Mumbai; Sri Lanka",
+                    "New Delhi; Bangladesh",
+                    "Bengaluru; Nepal",
+                    "Hyderabad; Maldives"
+                ],
+                correct: 1,
+                explanation: "The BRICS 2026 Summit (17-19 September) was hosted by India in New Delhi. Bangladesh was given special-invite status. Theme: 'Building for Resilience, Innovation, Cooperation and Sustainability'.",
+                tag: "BRICS Summit"
+            },
+            {
+                id: 302,
+                category: "International Relations & Summits",
+                question: "Which Central Asian nation became the first from its region to join the New Development Bank (BRICS Bank) in 2026?",
+                options: [
+                    "Kazakhstan",
+                    "Uzbekistan",
+                    "Turkmenistan",
+                    "Tajikistan"
+                ],
+                correct: 1,
+                explanation: "Uzbekistan became the first Central Asian member of the New Development Bank (NDB / BRICS Bank).",
+                tag: "Global Institutions"
+            },
+            {
+                id: 303,
+                category: "International Relations & Summits",
+                question: "Sweden officially joined NATO in 2024-2026, taking the total membership of the alliance to how many nations?",
+                options: [
+                    "30 countries",
+                    "31 countries",
+                    "32 countries",
+                    "35 countries"
+                ],
+                correct: 2,
+                explanation: "Sweden joined NATO, taking its total membership to 32 countries (Finland was the 31st member).",
+                tag: "International Security"
+            },
+            {
+                id: 304,
+                category: "International Relations & Summits",
+                question: "Where was the 9th Indian Ocean Conference held in 2026?",
+                options: [
+                    "Seychelles",
+                    "Maldives",
+                    "Mauritius",
+                    "Madagascar"
+                ],
+                correct: 2,
+                explanation: "The 9th Indian Ocean Conference was hosted in Mauritius.",
+                tag: "Indian Ocean Diplomacy"
+            },
+            {
+                id: 305,
+                category: "International Relations & Summits",
+                question: "Who served as Chief Guests for India's 77th Republic Day celebrations in 2026?",
+                options: [
+                    "Emmanuel Macron & Keir Starmer",
+                    "Ursula von der Leyen (EU Commission President) & António Costa (EU Council President)",
+                    "Joe Biden & Anthony Albanese",
+                    "Lula da Silva & Cyril Ramaphosa"
+                ],
+                correct: 1,
+                explanation: "Senior European Union leaders Ursula von der Leyen (President of the European Commission) and António Costa (President of the European Council) were the chief guests for the 77th Republic Day.",
+                tag: "Diplomatic Affairs"
+            },
+            {
+                id: 306,
+                category: "International Relations & Summits",
+                question: "Indian diplomat Vivek Agrawal was elected to which key position in an international money laundering watchdog?",
+                options: [
+                    "President of Financial Action Task Force (FATF)",
+                    "Vice President of Financial Action Task Force (FATF)",
+                    "Executive Director of Interpol",
+                    "Head of UN Office on Drugs and Crime"
+                ],
+                correct: 1,
+                explanation: "Vivek Agrawal (India) was appointed as Vice President of the Financial Action Task Force (FATF).",
+                tag: "International Appointments"
+            },
+
+            // --- AWARDS & HONOURS ---
+            {
+                id: 401,
+                category: "Awards & Honours",
+                question: "Which literary work won the International Booker Prize 2026, marking the first time a work translated from Mandarin won the prize?",
+                options: [
+                    "'The Vegetarian' by Han Kang",
+                    "'Taiwan Travelogue' by Yáng Shuāng-zī (translated by Lin King)",
+                    "'Tomb of Sand' by Geetanjali Shree",
+                    "'Kairos' by Jenny Erpenbeck"
+                ],
+                correct: 1,
+                explanation: "'Taiwan Travelogue' by Yáng Shuāng-zī, translated by Lin King, became the first work translated from Mandarin to win the International Booker Prize 2026.",
+                tag: "Literary Awards"
+            },
+            {
+                id: 402,
+                category: "Awards & Honours",
+                question: "Group Captain Shubhanshu Shukla was honoured with Gallantry & Distinguished Service awards for which notable milestone?",
+                options: [
+                    "Piloting the first indigenous fighter aircraft operational flight",
+                    "Becoming the first Indian astronaut to visit the International Space Station (ISS)",
+                    "Leading the air defence maneuver during Exercise Pitch Black",
+                    "Developing the TARA glide weapon system"
+                ],
+                correct: 1,
+                explanation: "Group Captain Shubhanshu Shukla was honoured as the first Indian to visit the International Space Station (ISS) (Ax-4 mission). He also authored 'The Second Orbit'.",
+                tag: "Gallantry & Space Honours"
+            },
+            {
+                id: 403,
+                category: "Awards & Honours",
+                question: "Who won the Best Actor and Best Actress awards at the National Film Awards 2026?",
+                options: [
+                    "Ranbir Kapoor (Animal) & Alia Bhatt (Rocky Aur Rani)",
+                    "Kartik Aaryan (Chandu Champion) & Yami Gautam (Article 370)",
+                    "Vicky Kaushal (Sam Bahadur) & Kangana Ranaut (Emergency)",
+                    "Allu Arjun (Pushpa 2) & Rashmika Mandanna (Pushpa 2)"
+                ],
+                correct: 1,
+                explanation: "At the National Film Awards 2026, Best Actor went to Kartik Aaryan (Chandu Champion) and Best Actress to Yami Gautam (Article 370).",
+                tag: "National Cinema Awards"
+            },
+            {
+                id: 404,
+                category: "Awards & Honours",
+                question: "Which Indian port won the Swachhta Pakhwada Award 2025-26 as the cleanest major port in India?",
+                options: [
+                    "Jawaharlal Nehru Port, Maharashtra",
+                    "Paradip Port, Odisha",
+                    "Visakhapatnam Port, Andhra Pradesh",
+                    "Syama Prasad Mookerjee Port, Kolkata"
+                ],
+                correct: 1,
+                explanation: "Paradip Port in Odisha was awarded the Swachhta Pakhwada Award 2025-26 for being the cleanest major port.",
+                tag: "National Awards"
+            },
+            {
+                id: 405,
+                category: "Awards & Honours",
+                question: "Who was awarded the prestigious Abel Prize 2026 for mathematics?",
+                options: [
+                    "Ingrid Daubechies",
+                    "Michel Talagrand",
+                    "Dennis Sullivan",
+                    "Kaveh Madani"
+                ],
+                correct: 0,
+                explanation: "Ingrid Daubechies was awarded the Abel Prize 2026 (often regarded as the Nobel Prize for Mathematics). Kaveh Madani won the Stockholm Water Prize 2026.",
+                tag: "International Science Awards"
+            },
+            {
+                id: 406,
+                category: "Awards & Honours",
+                question: "Which Manipuri film won the BAFTA (British Academy Film Awards) for Best Children's & Family Film?",
+                options: [
+                    "Boong",
+                    "Eikhoigi Yum",
+                    "Loktak Lairembee",
+                    "Imagi Ningthem"
+                ],
+                correct: 0,
+                explanation: "'Boong', a Manipuri film, won the prestigious BAFTA award in the Children's & Family Film category.",
+                tag: "International Film Honours"
+            },
+
+            // --- SCIENCE, SPACE & TECHNOLOGY ---
+            {
+                id: 501,
+                category: "Science, Space & Tech",
+                question: "What is 'Vikram-1', launched from Satish Dhawan Space Centre (SDSC) in 2026?",
+                options: [
+                    "ISRO's new heavy-lift satellite launch vehicle",
+                    "India's first private orbital rocket developed by Skyroot Aerospace",
+                    "A deep-space radio telescope installed in Hanle, Ladakh",
+                    "India's indigenous quantum encryption satellite"
+                ],
+                correct: 1,
+                explanation: "Vikram-1 is India's first private orbital rocket, developed by Hyderabad-based Skyroot Aerospace.",
+                tag: "Private Space Sector"
+            },
+            {
+                id: 502,
+                category: "Science, Space & Tech",
+                question: "Where did India's first prototype Fast Breeder Reactor (PFBR) attain criticality in 2026?",
+                options: [
+                    "Tarapur, Maharashtra",
+                    "Rawatbhata, Rajasthan",
+                    "Kalpakkam, Tamil Nadu",
+                    "Kudankulam, Tamil Nadu"
+                ],
+                correct: 2,
+                explanation: "India's first prototype Fast Breeder Reactor (500 MWe) attained criticality at Kalpakkam, Tamil Nadu.",
+                tag: "Nuclear Energy"
+            },
+            {
+                id: 503,
+                category: "Science, Space & Tech",
+                question: "Where was India's first quantum computer launched in 2026?",
+                options: [
+                    "Bengaluru, Karnataka",
+                    "Amaravati, Andhra Pradesh",
+                    "Hyderabad, Telangana",
+                    "Pune, Maharashtra"
+                ],
+                correct: 1,
+                explanation: "India's first quantum computer was inaugurated/launched at Amaravati, Andhra Pradesh.",
+                tag: "Quantum Computing"
+            },
+            {
+                id: 504,
+                category: "Science, Space & Tech",
+                question: "Reliance Industries partnered with Meta to build India's first AI hyperscale data centre at which location?",
+                options: [
+                    "GIFT City, Gujarat",
+                    "Jamnagar, Gujarat",
+                    "Navi Mumbai, Maharashtra",
+                    "Cyberabad, Telangana"
+                ],
+                correct: 1,
+                explanation: "Reliance and Meta partnered to construct India's first AI hyperscale data centre in Jamnagar, Gujarat.",
+                tag: "AI & Supercomputing"
+            },
+            {
+                id: 505,
+                category: "Science, Space & Tech",
+                question: "Which organization developed India's first indigenous turbofan engine to support cruise missiles and unmanned aerial vehicles (UAVs)?",
+                options: [
+                    "Hindustan Aeronautics Limited (HAL)",
+                    "Gas Turbine Research Establishment (GTRE)",
+                    "Bharat Electronics Limited (BEL)",
+                    "Aeronautical Development Agency (ADA)"
+                ],
+                correct: 1,
+                explanation: "Gas Turbine Research Establishment (GTRE), a DRDO lab, developed India's first indigenous turbofan engine.",
+                tag: "Indigenous Defence Tech"
+            },
+            {
+                id: 506,
+                category: "Science, Space & Tech",
+                question: "What is 'Chandrayaan-5' (also known as LUPEX), and which space agency is ISRO partnering with for this mission?",
+                options: [
+                    "Solar observation mission with ESA",
+                    "Joint lunar polar exploration mission with JAXA (Japan)",
+                    "Mars sample return mission with NASA",
+                    "Asteroid redirection probe with CNES (France)"
+                ],
+                correct: 1,
+                explanation: "Chandrayaan-5 / LUPEX (Lunar Polar Exploration) is a joint mission between ISRO (India) and JAXA (Japan).",
+                tag: "Joint Space Missions"
+            },
+
+            // --- SPORTS HIGHLIGHTS ---
+            {
+                id: 601,
+                category: "Sports Highlights",
+                question: "Who won the FIFA World Cup 2026 held across USA, Canada, and Mexico, and who won the Golden Boot award?",
+                options: [
+                    "Winner: Argentina; Golden Boot: Lionel Messi",
+                    "Winner: Spain; Golden Boot: Kylian Mbappé",
+                    "Winner: England; Golden Boot: Harry Kane",
+                    "Winner: France; Golden Boot: Jude Bellingham"
+                ],
+                correct: 1,
+                explanation: "Spain won the FIFA World Cup 2026 by defeating Argentina 1-0 in the final. Kylian Mbappé (France) won the Golden Boot award. England finished 3rd.",
+                tag: "FIFA World Cup"
+            },
+            {
+                id: 602,
+                category: "Sports Highlights",
+                question: "Who became the first Indian woman to win the World Junior Squash Championship held in Canada?",
+                options: [
+                    "Joshna Chinappa",
+                    "Dipika Pallikal",
+                    "Anahat Singh",
+                    "Akanksha Salunkhe"
+                ],
+                correct: 2,
+                explanation: "Anahat Singh became the first Indian woman to win the World Junior Squash Championship title in Canada.",
+                tag: "Racquet Sports"
+            },
+            {
+                id: 603,
+                category: "Sports Highlights",
+                question: "Which team won the Ranji Trophy 2026, lifting their first-ever title by defeating Karnataka in the final?",
+                options: [
+                    "Saurashtra",
+                    "Vidarbha",
+                    "Jammu & Kashmir",
+                    "Mumbai"
+                ],
+                correct: 2,
+                explanation: "Jammu & Kashmir created history by winning their maiden Ranji Trophy 2026 title, defeating Karnataka in the final.",
+                tag: "Domestic Cricket"
+            },
+            {
+                id: 604,
+                category: "Sports Highlights",
+                question: "Which team won the ICC Men's T20 World Cup 2026 jointly hosted by India and Sri Lanka?",
+                options: [
+                    "Australia",
+                    "India (under Captain Suryakumar Yadav)",
+                    "England",
+                    "South Africa"
+                ],
+                correct: 1,
+                explanation: "India won the ICC Men's T20 World Cup 2026 hosted jointly by India & Sri Lanka, captained by Suryakumar Yadav.",
+                tag: "International Cricket"
+            },
+            {
+                id: 605,
+                category: "Sports Highlights",
+                question: "Who won the Men's Singles title at Wimbledon 2026?",
+                options: [
+                    "Carlos Alcaraz",
+                    "Jannik Sinner",
+                    "Novak Djokovic",
+                    "Alexander Zverev"
+                ],
+                correct: 1,
+                explanation: "Jannik Sinner defended his Wimbledon 2026 Men's Singles title by defeating Alexander Zverev. Linda Nosková won the Women's Singles.",
+                tag: "Tennis Grand Slams"
+            },
+            {
+                id: 606,
+                category: "Sports Highlights",
+                question: "Which state topped the medal tally at both the Khelo India Beach Games 2026 (Diu) and Khelo India Tribal Games 2026 (Chhattisgarh)?",
+                options: [
+                    "Maharashtra",
+                    "Karnataka",
+                    "Haryana",
+                    "Kerala"
+                ],
+                correct: 1,
+                explanation: "Karnataka finished 1st on the medal tally in both the Khelo India Beach Games (Diu) and Khelo India Tribal Games (Chhattisgarh). Note: Indian Army topped Khelo India Winter Games in Leh/Gulmarg.",
+                tag: "Khelo India Games"
+            },
+            {
+                id: 607,
+                category: "Sports Highlights",
+                question: "Which three nations will jointly host the ICC Men's ODI Cricket World Cup 2027?",
+                options: [
+                    "Australia, New Zealand & Papua New Guinea",
+                    "South Africa, Zimbabwe & Namibia",
+                    "England, Scotland & Ireland",
+                    "West Indies, USA & Guyana"
+                ],
+                correct: 1,
+                explanation: "The ICC Men's ODI Cricket World Cup 2027 will be jointly hosted by South Africa, Zimbabwe, and Namibia.",
+                tag: "Cricket World Cup Hosts"
+            }
+        ];
+
+        /* CATEGORIES LIST */
+        const CATEGORIES = [
+            "All Topics",
+            "Defence & Security",
+            "Government Schemes & Policies",
+            "International Relations & Summits",
+            "Awards & Honours",
+            "Science, Space & Tech",
+            "Sports Highlights"
+        ];
+
+        /* STATE VARIABLES */
+        let currentMode = 'practice'; // 'practice', 'exam', 'flashcards', 'bookmarks'
+        let selectedCategory = "All Topics";
+        let filteredQuestions = [...ALL_QUESTIONS];
+        
+        // Practice mode state
+        let practiceIndex = 0;
+        let selectedOption = null;
+
+        // User stats state saved in localStorage
+        let userStats = JSON.parse(localStorage.getItem('cds_user_stats')) || {
+            attempted: {},
+            correctCount: 0,
+            bookmarks: []
+        };
+
+        // Exam simulator state
+        let examQuestions = [];
+        let examAnswers = {};
+        let examCurrentIndex = 0;
+        let examTimerInterval = null;
+        let examTimeLeft = 1200; // 20 mins in seconds
+
+        // Flashcards state
+        let flashcardIndex = 0;
+
+        /* INITIALIZATION */
+        window.onload = function() {
+            renderCategoryFilters();
+            filterQuestions();
+            updateStatsUI();
+            showPracticeQuestion();
+        };
+
+        /* CATEGORY FILTER RENDERER */
+        function renderCategoryFilters() {
+            const container = document.getElementById('category-filter-list');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = cat === selectedCategory;
+                const activeClasses = isActive 
+                    ? "bg-amber-500/10 text-amber-400 border-amber-500/40 font-bold" 
+                    : "text-slate-400 hover:bg-slate-900 hover:text-slate-200 border-transparent";
+                
+                return `
+                    <button onclick="selectCategory('${cat}')" class="w-full text-left px-3 py-2 rounded-xl border text-xs flex items-center justify-between transition-all ${activeClasses}">
+                        <span>${cat}</span>
+                        <i class="fa-solid fa-chevron-right text-[10px] opacity-60"></i>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(cat) {
+            selectedCategory = cat;
+            document.getElementById('topic-count-badge').innerText = cat === "All Topics" ? "All" : cat.split(' ')[0];
+            renderCategoryFilters();
+            filterQuestions();
+            
+            practiceIndex = 0;
+            flashcardIndex = 0;
+            
+            if (currentMode === 'practice') showPracticeQuestion();
+            if (currentMode === 'flashcards') showFlashcard();
+        }
+
+        function filterQuestions() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            filteredQuestions = ALL_QUESTIONS.filter(q => {
+                const matchesCat = (selectedCategory === "All Topics" || q.category === selectedCategory);
+                const matchesSearch = !query || 
+                    q.question.toLowerCase().includes(query) || 
+                    q.explanation.toLowerCase().includes(query) ||
+                    q.tag.toLowerCase().includes(query);
+                return matchesCat && matchesSearch;
+            });
+
+            if (filteredQuestions.length === 0) {
+                filteredQuestions = [...ALL_QUESTIONS];
+            }
+        }
+
+        function handleSearch() {
+            filterQuestions();
+            practiceIndex = 0;
+            if (currentMode === 'practice') showPracticeQuestion();
+        }
+
+        /* NAVIGATION & MODE SWITCHING */
+        function switchMode(mode) {
+            currentMode = mode;
+            
+            // Highlight active button
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-500', 'text-slate-950', 'shadow-sm');
+                btn.classList.add('text-slate-400');
+            });
+            const activeBtn = document.getElementById(`nav-${mode}`);
+            activeBtn.classList.add('bg-amber-500', 'text-slate-950', 'shadow-sm');
+            activeBtn.classList.remove('text-slate-400');
+
+            // Hide all views
+            ['practice-view', 'exam-view', 'flashcards-view', 'bookmarks-view'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+                document.getElementById(id).classList.remove('flex');
+            });
+
+            // Show selected view
+            const targetView = document.getElementById(`${mode}-view`);
+            targetView.classList.remove('hidden');
+            targetView.classList.add('flex');
+
+            if (mode === 'practice') showPracticeQuestion();
+            if (mode === 'flashcards') showFlashcard();
+            if (mode === 'bookmarks') renderBookmarksList();
+        }
+
+        /* PRACTICE MODE LOGIC */
+        function showPracticeQuestion() {
+            if (filteredQuestions.length === 0) return;
+            const q = filteredQuestions[practiceIndex];
+
+            document.getElementById('practice-topic-badge').innerText = q.category;
+            document.getElementById('practice-counter').innerText = `Question ${practiceIndex + 1} of ${filteredQuestions.length}`;
+            document.getElementById('practice-question-text').innerText = `${practiceIndex + 1}. ${q.question}`;
+            
+            // Bookmark state icon
+            const isBookmarked = userStats.bookmarks.includes(q.id);
+            const bmBtn = document.getElementById('btn-bookmark');
+            bmBtn.innerHTML = isBookmarked ? '<i class="fa-solid fa-bookmark text-amber-400"></i>' : '<i class="fa-regular fa-bookmark"></i>';
+
+            // Options rendering
+            const container = document.getElementById('practice-options-container');
+            const expBox = document.getElementById('practice-explanation-box');
+            expBox.classList.add('hidden');
+
+            const hasAttempted = userStats.attempted.hasOwnProperty(q.id);
+            const userChoice = userStats.attempted[q.id];
+
+            container.innerHTML = q.options.map((opt, idx) => {
+                let btnStyle = "bg-slate-900 border-slate-800 text-slate-200 hover:border-slate-700 hover:bg-slate-800/80";
+                let badgeStyle = "bg-slate-800 text-slate-400";
+                let icon = "";
+
+                if (hasAttempted) {
+                    if (idx === q.correct) {
+                        btnStyle = "bg-emerald-950/40 border-emerald-500/60 text-emerald-300";
+                        badgeStyle = "bg-emerald-500 text-slate-950 font-bold";
+                        icon = '<i class="fa-solid fa-circle-check text-emerald-400 ml-auto"></i>';
+                    } else if (idx === userChoice) {
+                        btnStyle = "bg-rose-950/40 border-rose-500/60 text-rose-300";
+                        badgeStyle = "bg-rose-500 text-slate-950 font-bold";
+                        icon = '<i class="fa-solid fa-circle-xmark text-rose-400 ml-auto"></i>';
+                    }
+                }
+
+                const letter = String.fromCharCode(65 + idx);
+                return `
+                    <button onclick="handlePracticeOptionSelect(${idx})" ${hasAttempted ? 'disabled' : ''} 
+                            class="w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm font-medium flex items-center transition-all ${btnStyle}">
+                        <span class="w-6 h-6 rounded-lg ${badgeStyle} flex items-center justify-center font-bold text-xs mr-3 flex-shrink-0">${letter}</span>
+                        <span class="flex-1">${opt}</span>
+                        ${icon}
+                    </button>
+                `;
+            }).join('');
+
+            if (hasAttempted) {
+                document.getElementById('practice-explanation-text').innerText = q.explanation;
+                expBox.classList.remove('hidden');
+            }
+
+            document.getElementById('btn-prev-q').disabled = (practiceIndex === 0);
+            document.getElementById('btn-next-q').disabled = (practiceIndex === filteredQuestions.length - 1);
+        }
+
+        function handlePracticeOptionSelect(optIdx) {
+            const q = filteredQuestions[practiceIndex];
+            if (userStats.attempted.hasOwnProperty(q.id)) return;
+
+            const isCorrect = (optIdx === q.correct);
+            userStats.attempted[q.id] = optIdx;
+            if (isCorrect) userStats.correctCount++;
+
+            saveStats();
+            updateStatsUI();
+            showPracticeQuestion();
+        }
+
+        function prevQuestion() {
+            if (practiceIndex > 0) {
+                practiceIndex--;
+                showPracticeQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (practiceIndex < filteredQuestions.length - 1) {
+                practiceIndex++;
+                showPracticeQuestion();
+            }
+        }
+
+        function toggleBookmarkCurrent() {
+            const q = filteredQuestions[practiceIndex];
+            const idx = userStats.bookmarks.indexOf(q.id);
+            if (idx > -1) {
+                userStats.bookmarks.splice(idx, 1);
+            } else {
+                userStats.bookmarks.push(q.id);
+            }
+            saveStats();
+            showPracticeQuestion();
+        }
+
+        /* STATS LOGIC */
+        function updateStatsUI() {
+            const totalQuestions = ALL_QUESTIONS.length;
+            const attemptedCount = Object.keys(userStats.attempted).length;
+            const correct = userStats.correctCount;
+
+            document.getElementById('stat-attempted-text').innerText = `${attemptedCount}/${totalQuestions}`;
+            
+            const pct = totalQuestions > 0 ? (attemptedCount / totalQuestions) * 100 : 0;
+            document.getElementById('stat-progress-bar').style.width = `${pct}%`;
+
+            document.getElementById('stat-correct-count').innerText = correct;
+
+            const accuracy = attemptedCount > 0 ? Math.round((correct / attemptedCount) * 100) : 0;
+            document.getElementById('stat-accuracy-text').innerText = `${accuracy}%`;
+        }
+
+        function saveStats() {
+            localStorage.setItem('cds_user_stats', JSON.stringify(userStats));
+        }
+
+        function resetUserProgress() {
+            if (confirm("Reset all question progress and accuracy statistics?")) {
+                userStats.attempted = {};
+                userStats.correctCount = 0;
+                saveStats();
+                updateStatsUI();
+                if (currentMode === 'practice') showPracticeQuestion();
+            }
+        }
+
+        /* EXPORT & IMPORT PROGRESS FOR EASY SHARING */
+        function exportProgress() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(userStats, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `CDS_2026_Prep_Progress_${new Date().toISOString().slice(0,10)}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        function importProgress(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedStats = JSON.parse(e.target.result);
+                    if (importedStats && typeof importedStats === 'object') {
+                        userStats = {
+                            attempted: importedStats.attempted || {},
+                            correctCount: importedStats.correctCount || 0,
+                            bookmarks: importedStats.bookmarks || []
+                        };
+                        saveStats();
+                        updateStatsUI();
+                        if (currentMode === 'practice') showPracticeQuestion();
+                        alert("Progress file imported successfully!");
+                    } else {
+                        alert("Invalid progress file format.");
+                    }
+                } catch (err) {
+                    alert("Error reading progress file.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        /* EXAM SIMULATOR LOGIC */
+        function startExamSimulator() {
+            document.getElementById('exam-start-card').classList.add('hidden');
+            document.getElementById('exam-result-card').classList.add('hidden');
+            document.getElementById('exam-active-card').classList.remove('hidden');
+            document.getElementById('exam-active-card').classList.add('flex');
+
+            // Pick 20 questions or max available
+            examQuestions = [...ALL_QUESTIONS].sort(() => 0.5 - Math.random()).slice(0, 20);
+            examAnswers = {};
+            examCurrentIndex = 0;
+            examTimeLeft = 1200; // 20 mins
+
+            renderExamPalette();
+            showExamQuestion();
+
+            if (examTimerInterval) clearInterval(examTimerInterval);
+            examTimerInterval = setInterval(updateExamTimer, 1000);
+        }
+
+        function updateExamTimer() {
+            examTimeLeft--;
+            const mins = Math.floor(examTimeLeft / 60);
+            const secs = examTimeLeft % 60;
+            document.getElementById('exam-timer').innerText = 
+                `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+
+            if (examTimeLeft <= 0) {
+                clearInterval(examTimerInterval);
+                submitExam();
+            }
+        }
+
+        function renderExamPalette() {
+            const container = document.getElementById('exam-palette');
+            container.innerHTML = examQuestions.map((_, idx) => {
+                const isAnswered = examAnswers.hasOwnProperty(idx);
+                const isCurrent = idx === examCurrentIndex;
+                let bg = isAnswered ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-400";
+                if (isCurrent) bg += " ring-2 ring-amber-400 font-bold";
+
+                return `
+                    <button onclick="jumpToExamQ(${idx})" class="w-7 h-7 rounded-lg text-xs flex items-center justify-center font-medium transition-all ${bg}">
+                        ${idx + 1}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function showExamQuestion() {
+            const q = examQuestions[examCurrentIndex];
+            document.getElementById('exam-q-category').innerText = q.category;
+            document.getElementById('exam-question-text').innerText = `${examCurrentIndex + 1}. ${q.question}`;
+
+            const container = document.getElementById('exam-options-container');
+            const selected = examAnswers[examCurrentIndex];
+
+            container.innerHTML = q.options.map((opt, idx) => {
+                const isSel = (selected === idx);
+                const btnClass = isSel 
+                    ? "bg-amber-500/20 border-amber-500 text-amber-300 font-bold" 
+                    : "bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800";
+
+                return `
+                    <button onclick="selectExamOption(${idx})" class="w-full text-left p-3 rounded-xl border text-xs sm:text-sm font-medium flex items-center ${btnClass}">
+                        <span class="w-5 h-5 rounded-md border border-slate-700 flex items-center justify-center text-[10px] mr-3">${String.fromCharCode(65 + idx)}</span>
+                        ${opt}
+                    </button>
+                `;
+            }).join('');
+
+            renderExamPalette();
+        }
+
+        function selectExamOption(optIdx) {
+            examAnswers[examCurrentIndex] = optIdx;
+            showExamQuestion();
+        }
+
+        function jumpToExamQ(idx) {
+            examCurrentIndex = idx;
+            showExamQuestion();
+        }
+
+        function navigateExam(dir) {
+            const newIdx = examCurrentIndex + dir;
+            if (newIdx >= 0 && newIdx < examQuestions.length) {
+                examCurrentIndex = newIdx;
+                showExamQuestion();
+            }
+        }
+
+        function submitExam() {
+            clearInterval(examTimerInterval);
+
+            let correct = 0;
+            let wrong = 0;
+            let unattempted = 0;
+
+            examQuestions.forEach((q, idx) => {
+                if (examAnswers.hasOwnProperty(idx)) {
+                    if (examAnswers[idx] === q.correct) correct++;
+                    else wrong++;
+                } else {
+                    unattempted++;
+                }
+            });
+
+            // CDS Marking Scheme: +0.83 for correct, -0.27 for incorrect
+            const netScore = Math.max(0, (correct * 0.833) - (wrong * 0.277)).toFixed(2);
+            const totalAttempted = correct + wrong;
+            const accuracy = totalAttempted > 0 ? Math.round((correct / totalAttempted) * 100) : 0;
+
+            document.getElementById('result-score').innerText = netScore;
+            document.getElementById('result-correct').innerText = correct;
+            document.getElementById('result-wrong').innerText = wrong;
+            document.getElementById('result-accuracy').innerText = `${accuracy}%`;
+
+            // Render review
+            const reviewContainer = document.getElementById('exam-review-list');
+            reviewContainer.innerHTML = examQuestions.map((q, idx) => {
+                const userAns = examAnswers[idx];
+                const isCorrect = userAns === q.correct;
+                const isUnans = userAns === undefined;
+
+                let statusBadge = `<span class="text-emerald-400 font-bold">[Correct]</span>`;
+                if (isUnans) statusBadge = `<span class="text-slate-500 font-bold">[Unattempted]</span>`;
+                else if (!isCorrect) statusBadge = `<span class="text-rose-400 font-bold">[Incorrect]</span>`;
+
+                return `
+                    <div class="p-3 bg-slate-950 rounded-xl border border-slate-800">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-bold text-slate-200">Q${idx + 1}. ${q.question}</span>
+                            ${statusBadge}
+                        </div>
+                        <p class="text-slate-400">Ans: <span class="text-amber-400 font-medium">${q.options[q.correct]}</span></p>
+                        <p class="text-[11px] text-slate-500 mt-1">${q.explanation}</p>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('exam-active-card').classList.add('hidden');
+            document.getElementById('exam-active-card').classList.remove('flex');
+            document.getElementById('exam-result-card').classList.remove('hidden');
+            document.getElementById('exam-result-card').classList.add('flex');
+        }
+
+        /* FLASHCARDS LOGIC */
+        function showFlashcard() {
+            if (filteredQuestions.length === 0) return;
+            const cardBox = document.getElementById('flashcard-box');
+            cardBox.classList.remove('flipped');
+
+            const q = filteredQuestions[flashcardIndex];
+            document.getElementById('flashcard-counter').innerText = `Card ${flashcardIndex + 1} of ${filteredQuestions.length}`;
+            document.getElementById('flashcard-topic').innerText = q.category;
+            document.getElementById('flashcard-question').innerText = q.question;
+            document.getElementById('flashcard-answer').innerText = q.options[q.correct];
+            document.getElementById('flashcard-notes').innerText = q.explanation;
+        }
+
+        function flipCard() {
+            document.getElementById('flashcard-box').classList.toggle('flipped');
+        }
+
+        function prevFlashcard() {
+            if (flashcardIndex > 0) {
+                flashcardIndex--;
+                showFlashcard();
+            }
+        }
+
+        function nextFlashcard() {
+            if (flashcardIndex < filteredQuestions.length - 1) {
+                flashcardIndex++;
+                showFlashcard();
+            }
+        }
+
+        /* BOOKMARKS LOGIC */
+        function renderBookmarksList() {
+            const container = document.getElementById('bookmarks-list');
+            const savedQs = ALL_QUESTIONS.filter(q => userStats.bookmarks.includes(q.id));
+
+            if (savedQs.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-slate-500 text-xs">
+                        <i class="fa-regular fa-bookmark text-2xl mb-2 block text-slate-600"></i>
+                        No bookmarked questions yet. Click the bookmark icon during practice to save high-yield questions here!
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = savedQs.map(q => `
+                <div class="p-4 bg-slate-900 border border-slate-800 rounded-xl space-y-2">
+                    <div class="flex justify-between items-start">
+                        <span class="text-[10px] font-bold uppercase text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">${q.category}</span>
+                        <button onclick="removeBookmark(${q.id})" class="text-slate-500 hover:text-rose-400 text-xs"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                    <h4 class="text-xs sm:text-sm font-bold text-slate-200">${q.question}</h4>
+                    <p class="text-xs text-emerald-400 font-semibold">Correct Answer: ${q.options[q.correct]}</p>
+                    <p class="text-xs text-slate-400">${q.explanation}</p>
+                </div>
+            `).join('');
+        }
+
+        function removeBookmark(id) {
+            const idx = userStats.bookmarks.indexOf(id);
+            if (idx > -1) {
+                userStats.bookmarks.splice(idx, 1);
+                saveStats();
+                renderBookmarksList();
+            }
+        }
+
+        function clearAllBookmarks() {
+            if (confirm("Remove all saved bookmarks?")) {
+                userStats.bookmarks = [];
+                saveStats();
+                renderBookmarksList();
+            }
+        }
+    </script>
+</body>
+</html>
